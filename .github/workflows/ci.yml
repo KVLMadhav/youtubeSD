@@ -1,0 +1,52 @@
+# Runs on every push and pull request:
+#   1. loads db/schema.sql into a real PostgreSQL 16,
+#   2. runs the unit tests and the integration tests (including the race tests) against it,
+#   3. checks that the Docker image still builds.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: youtube
+          POSTGRES_USER: youtube
+          POSTGRES_PASSWORD: learning-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U youtube -d youtube"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Load the schema
+        env:
+          PGPASSWORD: learning-only
+        run: psql -h localhost -U youtube -d youtube -v ON_ERROR_STOP=1 -f db/schema.sql
+
+      - name: Unit and integration tests
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/youtube
+          TEST_DB_USER: youtube
+          TEST_DB_PASSWORD: learning-only
+        run: mvn -B test
+
+      - name: Docker image builds
+        run: docker build -t youtube-upload .
