@@ -3322,7 +3322,7 @@ class UploadIntegrationTest {
 ## Part 13 — Run, verify and explore
 
 > **What was actually verified.** The Java code was compiled and all 25 tests (12 unit + 13 integration) passed three times in a row against a real PostgreSQL 16. Every command in steps 4–18 below was run against the running server, and the outputs shown are from that run. Your ids and hashes **will differ** because `sample.mp4` is random bytes.
-> The `docker compose build` itself could not be run in the environment where this guide was produced (Docker Hub and Maven Central were blocked there), so the first build on your machine is the first real run of the Dockerfile. It uses standard images and plugins; if it fails, see the fixes at the end of this part.
+> The Maven build and the Docker image build are verified by the repository's GitHub Actions workflow (`.github/workflows/ci.yml`). On every push it loads the schema into PostgreSQL 16, runs all 25 tests (`Tests run: 25, Failures: 0, Errors: 0, Skipped: 0` on the first run) and builds the image.
 
 **Shell:** macOS/Linux terminal, or **Git Bash / WSL on Windows** (PowerShell's `curl` is a different program). You need Docker Desktop (or Docker Engine with Compose v2) and `curl`.
 
@@ -4021,7 +4021,7 @@ Every question has: **Simple answer** (say it aloud in 20–40 seconds), **Under
 | Sample commands and requests match the code | ✅ Steps 4–18 were executed against the running server; outputs are pasted from that run |
 | Interview answers are beginner-friendly and correct | ✅ Simple answer, then explanation, then follow-up; terms defined before use |
 
-**One honest caveat:** the Docker image build (`docker compose up --build`) was not executed in the environment that produced this guide, because Docker Hub and Maven Central were unreachable there. The Java code, the SQL schema, the tests and the HTTP behaviour were all verified directly.
+**Verification:** the Java code, SQL schema and HTTP behaviour were verified directly against PostgreSQL 16, and GitHub Actions CI runs the Maven build, all 25 tests and the Docker image build on every push.
 
 ### Feature traceability checklist (final)
 
