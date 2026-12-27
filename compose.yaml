@@ -1,0 +1,40 @@
+# Two containers: PostgreSQL and the Java app. Nothing else.
+name: youtube   # fixed project name, so the network is always youtube_default whatever the folder is called
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: youtube
+      POSTGRES_USER: youtube
+      POSTGRES_PASSWORD: learning-only   # a demo password; never reuse it anywhere real
+    volumes:
+      # Runs only when the data volume is empty (the first start, or after "down -v").
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # 5433 on your machine, so it does not clash with a PostgreSQL you may already run.
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U youtube -d youtube"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/youtube
+      DB_USER: youtube
+      DB_PASSWORD: learning-only
+      CHUNK_SIZE_BYTES: "262144"      # 256 KiB, small on purpose so the demo has several chunks
+      MAX_VIDEO_BYTES: "52428800"     # 50 MiB
+      UPLOAD_TTL_MINUTES: "1440"      # 24 hours
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,6 @@
+target/
+*.iml
+.idea/
+sample.mp4
+chunk-*
+played.bin
